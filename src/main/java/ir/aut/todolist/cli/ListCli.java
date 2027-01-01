@@ -6,12 +6,10 @@ import java.util.List;
 
 public class ListCli {
     private final Terminal terminal;
-    private final InputReader inputReader;
     private final ListService listService;
 
-    public ListCli(Terminal terminal, InputReader inputReader, ListService listService) {
+    public ListCli(Terminal terminal, ListService listService) {
         this.terminal = terminal;
-        this.inputReader = inputReader;
         this.listService = listService;
     }
 
@@ -29,7 +27,7 @@ public class ListCli {
     }
 
     public void delete() {
-        listService.delete(inputReader.readId("شناسه فهرست"));
+        listService.delete(InputParser.parseId(terminal.ask("شناسه فهرست")));
         terminal.show("فهرست حذف شد");
     }
 

@@ -1,7 +1,6 @@
 package ir.aut.todolist;
 
 import ir.aut.todolist.cli.AccountCli;
-import ir.aut.todolist.cli.InputReader;
 import ir.aut.todolist.cli.ListCli;
 import ir.aut.todolist.cli.MainMenuCli;
 import ir.aut.todolist.cli.Terminal;
@@ -29,9 +28,8 @@ public class TodoApplication {
         UserService userService = new UserService(new HashMap<>(), session);
         ListService listService = new ListService(new HashMap<>(), new HashMap<>(), session);
         Terminal terminal = new Terminal(input, output);
-        InputReader inputReader = new InputReader(terminal);
         AccountCli accountCli = new AccountCli(terminal, userService);
-        ListCli listCli = new ListCli(terminal, inputReader, listService);
+        ListCli listCli = new ListCli(terminal, listService);
         new MainMenuCli(terminal, userService, accountCli, listCli).run();
     }
 }
