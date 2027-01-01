@@ -2,6 +2,42 @@
 
 A command line program in Java for managing daily tasks. Each user has private lists and tasks.
 
+## Requirements
+
+- Windows with PowerShell.
+- JDK 17. The commands `java` and `javac` must be on the `PATH`.
+
+Nothing else has to be installed. The test library is in the `lib` folder.
+
+## Run the program
+
+Get the project and open its folder.
+
+```powershell
+git clone https://github.com/setayeshbastami/todo-list-cli.git
+cd todo-list-cli
+```
+
+Compile the program.
+
+```powershell
+javac -encoding UTF-8 -d out/main (Get-ChildItem src/main/java -Recurse -Filter *.java).FullName
+```
+
+Set the terminal to UTF-8. The program messages are in Persian and without this setting Persian text is not read or shown correctly. It is needed once in each new terminal window.
+
+```powershell
+chcp 65001
+```
+
+Start the program.
+
+```powershell
+java -cp out/main ir.aut.todolist.Main
+```
+
+The program shows a numbered menu. Enter `0` to exit. The data is kept only in memory and is lost when the program ends.
+
 ## Repository contracts
 
 The services reach data only through three interfaces in `ir.aut.todolist.service.repository`. The startup part gives them the in memory versions from `ir.aut.todolist.storage`.
