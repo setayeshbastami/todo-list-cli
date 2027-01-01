@@ -5,17 +5,19 @@ import ir.aut.todolist.cli.ListCli;
 import ir.aut.todolist.cli.MainMenuCli;
 import ir.aut.todolist.cli.TaskCli;
 import ir.aut.todolist.cli.Terminal;
-import ir.aut.todolist.model.Task;
 import ir.aut.todolist.service.ListService;
+import ir.aut.todolist.service.OwnedLists;
 import ir.aut.todolist.service.Session;
 import ir.aut.todolist.service.TaskService;
 import ir.aut.todolist.service.UserService;
+import ir.aut.todolist.service.repository.TaskListRepository;
+import ir.aut.todolist.service.repository.TaskRepository;
+import ir.aut.todolist.storage.InMemoryTaskListRepository;
+import ir.aut.todolist.storage.InMemoryTaskRepository;
 import ir.aut.todolist.storage.InMemoryUserRepository;
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.time.Clock;
-import java.util.HashMap;
-import java.util.Map;
 
 public class TodoApplication {
     private final InputStream input;
@@ -30,10 +32,13 @@ public class TodoApplication {
 
     public void run() {
         Session session = new Session();
-        Map<Long, Task> tasks = new HashMap<>();
+        TaskListRepository listRepository = new InMemoryTaskListRepository();
+        TaskRepository taskRepository = new InMemoryTaskRepository();
+        OwnedLists ownedLists = new OwnedLists(listRepository, session);
         UserService userService = new UserService(new InMemoryUserRepository(), session);
-        ListService listService = new ListService(new HashMap<>(), tasks, session);
-        TaskService taskService = new TaskService(tasks, listService, session, clock);
+        ListService listService = new ListService(
+                listRepository, taskRepository, ownedLists, session);
+        TaskService taskService = new TaskService(taskRepository, ownedLists, session, clock);
         Terminal terminal = new Terminal(input, output);
         AccountCli accountCli = new AccountCli(terminal, userService);
         ListCli listCli = new ListCli(terminal, listService);

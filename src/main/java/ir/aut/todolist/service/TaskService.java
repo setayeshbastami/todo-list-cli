@@ -7,52 +7,45 @@ import ir.aut.todolist.model.Task;
 import ir.aut.todolist.model.TaskDetails;
 import ir.aut.todolist.model.TaskList;
 import ir.aut.todolist.model.TaskStatus;
+import ir.aut.todolist.service.repository.TaskRepository;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.stream.Stream;
 
 public class TaskService {
-    private final Map<Long, Task> tasks;
-    private final ListService listService;
+    private final TaskRepository taskRepository;
+    private final OwnedLists ownedLists;
     private final CurrentUser currentUser;
     private final Clock clock;
-    private long lastId;
 
     public TaskService(
-            Map<Long, Task> tasks, ListService listService, CurrentUser currentUser, Clock clock) {
-        this.tasks = tasks;
-        this.listService = listService;
+            TaskRepository taskRepository, OwnedLists ownedLists,
+            CurrentUser currentUser, Clock clock) {
+        this.taskRepository = taskRepository;
+        this.ownedLists = ownedLists;
         this.currentUser = currentUser;
         this.clock = clock;
     }
 
     public void add(Long listId, TaskDraft draft) {
-        TaskList list = listService.requireOwnList(listId);
+        TaskList list = ownedLists.require(listId);
         TaskDetails details = draft.toDetails(today());
-        lastId++;
-        tasks.put(lastId, new Task(lastId, list.getId(), details));
+        taskRepository.save(new Task(taskRepository.nextId(), list.getId(), details));
     }
 
     public List<TaskView> findByList(Long listId) {
-        TaskList list = listService.requireOwnList(listId);
-        return tasks.values().stream()
-                .filter(task -> task.belongsTo(list.getId()))
-                .sorted(Comparator.comparing(Task::getId))
-                .map(TaskView::of)
-                .toList();
+        TaskList list = ownedLists.require(listId);
+        return taskRepository.findByList(list.getId()).stream().map(TaskView::of).toList();
     }
 
     public List<OverdueTask> findOverdue() {
-        Map<Long, String> listNames = listService.findOwnListNames();
         LocalDate today = today();
-        return tasks.values().stream()
-                .filter(task -> listNames.containsKey(task.getListId()))
-                .filter(task -> task.isOverdue(today))
-                .sorted(Comparator.comparing(TaskService::dueDate).thenComparing(Task::getId))
-                .map(task -> new OverdueTask(listNames.get(task.getListId()), TaskView.of(task)))
+        return ownedLists.findAll().stream()
+                .flatMap(list -> findOverdue(list, today))
+                .sorted(Comparator.comparing(TaskService::dueDate)
+                        .thenComparing(overdue -> overdue.task().id()))
                 .toList();
     }
 
@@ -71,6 +64,7 @@ public class TaskService {
     public void edit(Long taskId, TaskDraft draft) {
         Task task = requireOwnTask(taskId);
         task.edit(draft.toDetails(today()));
+        taskRepository.save(task);
     }
 
     public void editKeepingDeadline(Long taskId, TaskDraft draft) {
@@ -79,25 +73,34 @@ public class TaskService {
         task.edit(task.getDetails().getDeadline()
                 .map(details::withDeadline)
                 .orElse(details));
+        taskRepository.save(task);
     }
 
     public void changeStatus(Long taskId, TaskStatus newStatus) {
-        requireOwnTask(taskId).changeStatus(newStatus);
+        Task task = requireOwnTask(taskId);
+        task.changeStatus(newStatus);
+        taskRepository.save(task);
     }
 
     public void delete(Long taskId) {
-        tasks.remove(requireOwnTask(taskId).getId());
+        taskRepository.delete(requireOwnTask(taskId).getId());
     }
 
-    private static LocalDate dueDate(Task task) {
-        return task.getDetails().getDeadline().map(Deadline::date).orElseThrow();
+    private Stream<OverdueTask> findOverdue(TaskList list, LocalDate today) {
+        return taskRepository.findByList(list.getId()).stream()
+                .filter(task -> task.isOverdue(today))
+                .map(task -> new OverdueTask(list.getName().value(), TaskView.of(task)));
+    }
+
+    private static LocalDate dueDate(OverdueTask overdue) {
+        return overdue.task().details().getDeadline().map(Deadline::date).orElseThrow();
     }
 
     private Task requireOwnTask(Long taskId) {
         currentUser.requireUserId();
-        Task task = Optional.ofNullable(tasks.get(taskId))
+        Task task = taskRepository.findById(taskId)
                 .orElseThrow(() -> new RejectedException(Rejection.NOT_FOUND));
-        listService.requireOwnList(task.getListId());
+        ownedLists.require(task.getListId());
         return task;
     }
 
