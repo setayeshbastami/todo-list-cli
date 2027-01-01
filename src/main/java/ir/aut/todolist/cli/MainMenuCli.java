@@ -14,16 +14,22 @@ public class MainMenuCli {
     private static final String USER_MENU = """
 
             3. خروج از حساب
+            4. ایجاد فهرست
+            5. مشاهده فهرست‌ها
+            6. حذف فهرست
             0. پایان برنامه""";
 
     private final Terminal terminal;
     private final UserService userService;
     private final AccountCli accountCli;
+    private final ListCli listCli;
 
-    public MainMenuCli(Terminal terminal, UserService userService, AccountCli accountCli) {
+    public MainMenuCli(
+            Terminal terminal, UserService userService, AccountCli accountCli, ListCli listCli) {
         this.terminal = terminal;
         this.userService = userService;
         this.accountCli = accountCli;
+        this.listCli = listCli;
     }
 
     public void run() {
@@ -58,6 +64,8 @@ public class MainMenuCli {
             }
         } catch (RejectedException e) {
             terminal.show(RejectionMessages.of(e.getReason()));
+        } catch (InvalidInputException e) {
+            terminal.show(e.getMessage());
         }
     }
 
@@ -65,7 +73,7 @@ public class MainMenuCli {
         switch (choice) {
             case "1" -> accountCli.register();
             case "2" -> accountCli.login();
-            case "3" -> throw new RejectedException(Rejection.LOGIN_REQUIRED);
+            case "3", "4", "5", "6" -> throw new RejectedException(Rejection.LOGIN_REQUIRED);
             default -> showInvalidChoice();
         }
     }
@@ -73,6 +81,9 @@ public class MainMenuCli {
     private void handleUserChoice(String choice) {
         switch (choice) {
             case "3" -> accountCli.logout();
+            case "4" -> listCli.create();
+            case "5" -> listCli.showAll();
+            case "6" -> listCli.delete();
             default -> showInvalidChoice();
         }
     }
