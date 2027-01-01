@@ -10,6 +10,7 @@ import ir.aut.todolist.service.ListService;
 import ir.aut.todolist.service.Session;
 import ir.aut.todolist.service.TaskService;
 import ir.aut.todolist.service.UserService;
+import ir.aut.todolist.storage.InMemoryUserRepository;
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.time.Clock;
@@ -30,7 +31,7 @@ public class TodoApplication {
     public void run() {
         Session session = new Session();
         Map<Long, Task> tasks = new HashMap<>();
-        UserService userService = new UserService(new HashMap<>(), session);
+        UserService userService = new UserService(new InMemoryUserRepository(), session);
         ListService listService = new ListService(new HashMap<>(), tasks, session);
         TaskService taskService = new TaskService(tasks, listService, session, clock);
         Terminal terminal = new Terminal(input, output);
