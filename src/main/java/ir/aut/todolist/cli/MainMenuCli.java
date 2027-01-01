@@ -2,43 +2,26 @@ package ir.aut.todolist.cli;
 
 import ir.aut.todolist.model.RejectedException;
 import ir.aut.todolist.model.Rejection;
+import ir.aut.todolist.service.DataAccessException;
 import ir.aut.todolist.service.UserService;
+import java.util.List;
+import java.util.Optional;
 
 public class MainMenuCli {
     private static final String EXIT = "0";
-    private static final String GUEST_MENU = """
-
-            1. ثبت‌نام
-            2. ورود
-            0. پایان برنامه""";
-    private static final String USER_MENU = """
-
-            3. خروج از حساب
-            4. ایجاد فهرست
-            5. مشاهده فهرست‌ها
-            6. حذف فهرست
-            7. افزودن کار
-            8. مشاهده کارهای یک فهرست
-            9. ویرایش کار
-            10. تغییر وضعیت کار
-            11. حذف کار
-            12. مشاهده کارهای عقب‌افتاده
-            0. پایان برنامه""";
 
     private final Terminal terminal;
     private final UserService userService;
-    private final AccountCli accountCli;
-    private final ListCli listCli;
-    private final TaskCli taskCli;
+    private final List<MenuOption> guestOptions;
+    private final List<MenuOption> userOptions;
 
     public MainMenuCli(
             Terminal terminal, UserService userService,
-            AccountCli accountCli, ListCli listCli, TaskCli taskCli) {
+            List<MenuOption> guestOptions, List<MenuOption> userOptions) {
         this.terminal = terminal;
         this.userService = userService;
-        this.accountCli = accountCli;
-        this.listCli = listCli;
-        this.taskCli = taskCli;
+        this.guestOptions = guestOptions;
+        this.userOptions = userOptions;
     }
 
     public void run() {
@@ -60,51 +43,41 @@ public class MainMenuCli {
     }
 
     private String askChoice() {
-        terminal.show(userService.isLoggedIn() ? USER_MENU : GUEST_MENU);
+        terminal.show("");
+        availableOptions().forEach(this::showOption);
+        terminal.show(EXIT + ". پایان برنامه");
         return terminal.ask("شماره گزینه").strip();
+    }
+
+    private void showOption(MenuOption option) {
+        terminal.show(option.number() + ". " + option.title());
     }
 
     private void handle(String choice) {
         try {
-            if (userService.isLoggedIn()) {
-                handleUserChoice(choice);
-            } else {
-                handleGuestChoice(choice);
-            }
+            requireOption(choice).action().run();
         } catch (RejectedException e) {
             terminal.show(RejectionMessages.of(e.getReason()));
         } catch (InvalidInputException e) {
             terminal.show(e.getMessage());
+        } catch (DataAccessException e) {
+            terminal.show("خطا در دسترسی به داده‌ها. لطفا دوباره تلاش کنید");
         }
     }
 
-    private void handleGuestChoice(String choice) {
-        switch (choice) {
-            case "1" -> accountCli.register();
-            case "2" -> accountCli.login();
-            case "3", "4", "5", "6", "7", "8", "9", "10", "11", "12" ->
-                    throw new RejectedException(Rejection.LOGIN_REQUIRED);
-            default -> showInvalidChoice();
+    private MenuOption requireOption(String choice) {
+        Optional<MenuOption> option = find(availableOptions(), choice);
+        if (option.isEmpty() && find(userOptions, choice).isPresent()) {
+            throw new RejectedException(Rejection.LOGIN_REQUIRED);
         }
+        return option.orElseThrow(() -> new InvalidInputException("گزینه نامعتبر است"));
     }
 
-    private void handleUserChoice(String choice) {
-        switch (choice) {
-            case "3" -> accountCli.logout();
-            case "4" -> listCli.create();
-            case "5" -> listCli.showAll();
-            case "6" -> listCli.delete();
-            case "7" -> taskCli.add();
-            case "8" -> taskCli.showList();
-            case "9" -> taskCli.edit();
-            case "10" -> taskCli.changeStatus();
-            case "11" -> taskCli.delete();
-            case "12" -> taskCli.showOverdue();
-            default -> showInvalidChoice();
-        }
+    private List<MenuOption> availableOptions() {
+        return userService.isLoggedIn() ? userOptions : guestOptions;
     }
 
-    private void showInvalidChoice() {
-        terminal.show("گزینه نامعتبر است");
+    private static Optional<MenuOption> find(List<MenuOption> options, String choice) {
+        return options.stream().filter(option -> option.number().equals(choice)).findFirst();
     }
 }

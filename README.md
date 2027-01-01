@@ -1,0 +1,44 @@
+# ToDo List
+
+A command line program in Java for managing daily tasks. Each user has private lists and tasks.
+
+## Repository contracts
+
+The services reach data only through three interfaces in `ir.aut.todolist.service.repository`. The startup part gives them the in memory versions from `ir.aut.todolist.storage`.
+
+These rules hold for every method.
+
+- An input is never `null`.
+- A missing item is a normal result. A search returns an empty `Optional` or an empty `List` and never `null`.
+- If the storage cannot be read or changed the method throws `DataAccessException`. The caller can then tell a failure from an empty result.
+- A repository does not check ownership or unique names. The services do that.
+
+### `UserRepository`
+
+| Method | Input | Result | Error |
+|---|---|---|---|
+| `Long nextId()` | Nothing | A new user id. The same id is never given twice. | `DataAccessException` |
+| `void save(User user)` | A user with an id from `nextId` | The user is stored. A stored user with the same id is replaced. | `DataAccessException` |
+| `Optional<User> findByUsername(Username username)` | The exact username. Letter case matters. | The user with this username. Empty if no user has it. | `DataAccessException` |
+
+### `TaskListRepository`
+
+| Method | Input | Result | Error |
+|---|---|---|---|
+| `Long nextId()` | Nothing | A new list id. The same id is never given twice and the id of a deleted list is not used again. | `DataAccessException` |
+| `void save(TaskList list)` | A list with an id from `nextId` | The list is stored. A stored list with the same id is replaced. | `DataAccessException` |
+| `Optional<TaskList> findById(Long id)` | A list id | The list with this id for any owner. Empty if it does not exist. | `DataAccessException` |
+| `List<TaskList> findByOwner(Long ownerId)` | A user id | All lists of this user in ascending order of id. Empty if the user has no list. | `DataAccessException` |
+| `void delete(Long id)` | A list id | The list is removed and other lists stay. Nothing changes if the id does not exist. The tasks are not touched so the caller deletes only an empty list. | `DataAccessException` |
+
+### `TaskRepository`
+
+| Method | Input | Result | Error |
+|---|---|---|---|
+| `Long nextId()` | Nothing | A new task id. The same id is never given twice and the id of a deleted task is not used again. | `DataAccessException` |
+| `void save(Task task)` | A new task with an id from `nextId` or a changed task | The task is stored with its current values. A stored task with the same id is replaced. A change is guaranteed to stay only after `save`. | `DataAccessException` |
+| `Optional<Task> findById(Long id)` | A task id | The task with this id in any list. Empty if it does not exist. | `DataAccessException` |
+| `List<Task> findByList(Long listId)` | A list id | All tasks of this list in ascending order of id. Empty if the list has no task or does not exist. | `DataAccessException` |
+| `void delete(Long id)` | A task id | The task is removed and other tasks stay. Nothing changes if the id does not exist. | `DataAccessException` |
+
+The contract tests in `src/test/java/ir/aut/todolist/repository` check these rules on the in memory versions. A new version of a repository can run the same tests.

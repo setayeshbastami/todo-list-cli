@@ -3,75 +3,51 @@ package ir.aut.todolist.service;
 import ir.aut.todolist.model.ListName;
 import ir.aut.todolist.model.RejectedException;
 import ir.aut.todolist.model.Rejection;
-import ir.aut.todolist.model.Task;
 import ir.aut.todolist.model.TaskList;
-import java.util.Comparator;
+import ir.aut.todolist.service.repository.TaskListRepository;
+import ir.aut.todolist.service.repository.TaskRepository;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class ListService {
-    private final Map<Long, TaskList> lists;
-    private final Map<Long, Task> tasks;
-    private final Session session;
-    private long lastId;
+    private final TaskListRepository listRepository;
+    private final TaskRepository taskRepository;
+    private final OwnedLists ownedLists;
+    private final CurrentUser currentUser;
 
-    public ListService(Map<Long, TaskList> lists, Map<Long, Task> tasks, Session session) {
-        this.lists = lists;
-        this.tasks = tasks;
-        this.session = session;
+    public ListService(
+            TaskListRepository listRepository, TaskRepository taskRepository,
+            OwnedLists ownedLists, CurrentUser currentUser) {
+        this.listRepository = listRepository;
+        this.taskRepository = taskRepository;
+        this.ownedLists = ownedLists;
+        this.currentUser = currentUser;
     }
 
     public void create(String name) {
-        Long userId = session.requireUserId();
+        Long userId = currentUser.requireUserId();
         ListName newName = new ListName(name);
-        if (ownLists().anyMatch(list -> list.getName().equals(newName))) {
+        if (ownedLists.findAll().stream().anyMatch(list -> list.getName().equals(newName))) {
             throw new RejectedException(Rejection.LIST_NAME_TAKEN);
         }
-        lastId++;
-        lists.put(lastId, new TaskList(lastId, userId, newName));
+        listRepository.save(new TaskList(listRepository.nextId(), userId, newName));
     }
 
     public List<ListSummary> findSummaries() {
-        return ownLists()
-                .sorted(Comparator.comparing(TaskList::getId))
-                .map(this::summarize)
-                .toList();
-    }
-
-    public Map<Long, String> findOwnListNames() {
-        return ownLists().collect(
-                Collectors.toMap(TaskList::getId, list -> list.getName().value()));
+        return ownedLists.findAll().stream().map(this::summarize).toList();
     }
 
     public void delete(Long listId) {
-        TaskList list = requireOwnList(listId);
-        if (tasksOf(list).findAny().isPresent()) {
+        TaskList list = ownedLists.require(listId);
+        if (!taskRepository.findByList(list.getId()).isEmpty()) {
             throw new RejectedException(Rejection.LIST_NOT_EMPTY);
         }
-        lists.remove(list.getId());
-    }
-
-    public TaskList requireOwnList(Long listId) {
-        Long userId = session.requireUserId();
-        return Optional.ofNullable(lists.get(listId))
-                .filter(list -> list.belongsTo(userId))
-                .orElseThrow(() -> new RejectedException(Rejection.NOT_FOUND));
-    }
-
-    private Stream<TaskList> ownLists() {
-        Long userId = session.requireUserId();
-        return lists.values().stream().filter(list -> list.belongsTo(userId));
-    }
-
-    private Stream<Task> tasksOf(TaskList list) {
-        return tasks.values().stream().filter(task -> task.belongsTo(list.getId()));
+        listRepository.delete(list.getId());
     }
 
     private ListSummary summarize(TaskList list) {
-        long remainingTasks = tasksOf(list).filter(task -> !task.isDone()).count();
+        long remainingTasks = taskRepository.findByList(list.getId()).stream()
+                .filter(task -> !task.isDone())
+                .count();
         return new ListSummary(list.getId(), list.getName().value(), remainingTasks);
     }
 }
