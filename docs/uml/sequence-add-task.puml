@@ -1,0 +1,86 @@
+@startuml
+hide footbox
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam sequenceParticipantBackgroundColor #DCE9F7
+skinparam sequenceParticipantBorderColor #33475B
+skinparam sequenceActorBackgroundColor #DCE9F7
+skinparam sequenceActorBorderColor #33475B
+skinparam sequenceLifeLineBorderColor #33475B
+skinparam sequenceLifeLineBackgroundColor #DCE9F7
+skinparam sequenceArrowColor #33475B
+skinparam sequenceGroupBorderColor #33475B
+skinparam sequenceGroupBackgroundColor #EEF2F6
+
+actor User as user
+participant "terminal :\nTerminal" as terminal
+participant ": MainMenuCli" as menu
+participant "taskCli :\nTaskCli" as cli
+participant "draft :\nTaskDraft" as draft
+participant "taskService :\nTaskService" as service
+participant "ownedLists :\nOwnedLists" as owned
+participant "currentUser :\nCurrentUser" as session
+participant "listRepository :\nTaskListRepository" as lists
+participant "task :\nTask" as task
+participant "taskRepository :\nTaskRepository" as tasks
+
+activate menu
+menu -> cli ++ : add()
+cli -> terminal ++ : ask(list id question)
+user -> terminal : list id
+terminal -->> cli -- : list id
+cli -> cli ++ : askNewTask()
+cli -> terminal ++ : ask(title question)
+user -> terminal : title
+terminal -->> cli -- : title
+cli -> terminal ++ : ask(priority question)
+user -> terminal : priority
+terminal -->> cli -- : priority
+create draft
+cli -->> draft : <<create>>
+cli -> terminal ++ : ask(deadline question)
+user -> terminal : deadline or empty
+terminal -->> cli -- : deadline or empty
+opt deadline is not empty
+  cli -> draft ++ : withDeadline(deadline)
+  draft -->> cli -- : new draft
+end
+cli -->> cli -- : draft
+cli -> service ++ : add(listId, draft)
+service -> owned ++ : require(listId)
+owned -> session ++ : requireUserId()
+session -->> owned -- : userId
+owned -> lists ++ : findById(listId)
+lists -->> owned -- : list or empty
+alt list is missing or belongs to another user
+  owned -->> service : RejectedException
+  service -->> cli : RejectedException
+  cli -->> menu : RejectedException
+  menu -> terminal ++ : show(not found message)
+  terminal -->> menu --
+else list belongs to the user
+  owned -->> service -- : list
+  service -> draft ++ : toDetails(today)
+  alt title or deadline is not valid
+    draft -->> service : RejectedException
+    service -->> cli : RejectedException
+    cli -->> menu : RejectedException
+    menu -> terminal ++ : show(reason message)
+    terminal -->> menu --
+  else title and deadline are valid
+    draft -->> service -- : details
+    service -> tasks ++ : nextId()
+    tasks -->> service -- : id
+    create task
+    service -->> task : <<create>>
+    service -> tasks ++ : save(task)
+    tasks -->> service --
+    service -->> cli --
+    cli -> terminal ++ : show(added message)
+    terminal -->> cli --
+    cli -->> menu --
+  end
+end
+@enduml

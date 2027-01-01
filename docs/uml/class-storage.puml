@@ -1,0 +1,74 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam classBackgroundColor White
+skinparam classHeaderBackgroundColor #DCE9F7
+skinparam classBorderColor #33475B
+skinparam arrowColor #33475B
+skinparam packageBorderColor #8A99A8
+skinparam packageBackgroundColor White
+skinparam nodesep 30
+skinparam ranksep 45
+hide circle
+hide empty members
+
+package service.repository {
+  interface UserRepository <<interface>> {
+    --
+    {method} + nextId() : Long
+    {method} + save(user : User) : void
+    {method} + findByUsername(username : Username) : Optional<User>
+  }
+  interface TaskListRepository <<interface>> {
+    --
+    {method} + nextId() : Long
+    {method} + save(list : TaskList) : void
+    {method} + findById(id : Long) : Optional<TaskList>
+    {method} + findByOwner(ownerId : Long) : List<TaskList>
+    {method} + delete(id : Long) : void
+  }
+  interface TaskRepository <<interface>> {
+    --
+    {method} + nextId() : Long
+    {method} + save(task : Task) : void
+    {method} + findById(id : Long) : Optional<Task>
+    {method} + findByList(listId : Long) : List<Task>
+    {method} + delete(id : Long) : void
+  }
+}
+package storage {
+  class InMemoryUserRepository {
+    {field} - users : Map<Long, User>
+    {field} - lastId : long
+    --
+    {method} + nextId() : Long
+    {method} + save(user : User) : void
+    {method} + findByUsername(username : Username) : Optional<User>
+  }
+  class InMemoryTaskListRepository {
+    {field} - lists : Map<Long, TaskList>
+    {field} - lastId : long
+    --
+    {method} + nextId() : Long
+    {method} + save(list : TaskList) : void
+    {method} + findById(id : Long) : Optional<TaskList>
+    {method} + findByOwner(ownerId : Long) : List<TaskList>
+    {method} + delete(id : Long) : void
+  }
+  class InMemoryTaskRepository {
+    {field} - tasks : Map<Long, Task>
+    {field} - lastId : long
+    --
+    {method} + nextId() : Long
+    {method} + save(task : Task) : void
+    {method} + findById(id : Long) : Optional<Task>
+    {method} + findByList(listId : Long) : List<Task>
+    {method} + delete(id : Long) : void
+  }
+}
+UserRepository <|.. InMemoryUserRepository
+TaskListRepository <|.. InMemoryTaskListRepository
+TaskRepository <|.. InMemoryTaskRepository
+@enduml

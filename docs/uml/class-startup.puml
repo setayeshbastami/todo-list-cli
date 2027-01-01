@@ -1,0 +1,69 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam classBackgroundColor White
+skinparam classHeaderBackgroundColor #DCE9F7
+skinparam classBorderColor #33475B
+skinparam arrowColor #33475B
+skinparam packageBorderColor #8A99A8
+skinparam packageBackgroundColor White
+skinparam nodesep 30
+skinparam ranksep 45
+hide circle
+hide empty members
+
+left to right direction
+package todolist {
+  class Main {
+    --
+    {method} {static} + main(args : String[]) : void
+  }
+  class TodoApplication {
+    {field} - input : InputStream
+    {field} - output : PrintStream
+    {field} - clock : Clock
+    --
+    {method} + TodoApplication(input : InputStream,\n        output : PrintStream, clock : Clock)
+    {method} + run() : void
+    {method} {static} - guestOptions(accountCli : AccountCli) : List<MenuOption>
+    {method} {static} - userOptions(accountCli : AccountCli,\n        listCli : ListCli, taskCli : TaskCli) : List<MenuOption>
+  }
+}
+package cli {
+  class Terminal
+  class AccountCli
+  class ListCli
+  class TaskCli
+  class MenuOption
+  class MainMenuCli
+}
+package service {
+  class Session
+  class OwnedLists
+  class UserService
+  class ListService
+  class TaskService
+}
+package storage {
+  class InMemoryUserRepository
+  class InMemoryTaskListRepository
+  class InMemoryTaskRepository
+}
+Main ..> TodoApplication
+TodoApplication ..> Terminal
+TodoApplication ..> AccountCli
+TodoApplication ..> ListCli
+TodoApplication ..> TaskCli
+TodoApplication ..> MenuOption
+TodoApplication ..> MainMenuCli
+TodoApplication ..> Session
+TodoApplication ..> OwnedLists
+TodoApplication ..> UserService
+TodoApplication ..> ListService
+TodoApplication ..> TaskService
+TodoApplication ..> InMemoryUserRepository
+TodoApplication ..> InMemoryTaskListRepository
+TodoApplication ..> InMemoryTaskRepository
+@enduml
