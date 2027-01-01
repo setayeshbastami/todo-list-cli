@@ -15,17 +15,17 @@ import java.util.stream.Stream;
 public class ListService {
     private final Map<Long, TaskList> lists;
     private final Map<Long, Task> tasks;
-    private final Session session;
+    private final CurrentUser currentUser;
     private long lastId;
 
-    public ListService(Map<Long, TaskList> lists, Map<Long, Task> tasks, Session session) {
+    public ListService(Map<Long, TaskList> lists, Map<Long, Task> tasks, CurrentUser currentUser) {
         this.lists = lists;
         this.tasks = tasks;
-        this.session = session;
+        this.currentUser = currentUser;
     }
 
     public void create(String name) {
-        Long userId = session.requireUserId();
+        Long userId = currentUser.requireUserId();
         ListName newName = new ListName(name);
         if (ownLists().anyMatch(list -> list.getName().equals(newName))) {
             throw new RejectedException(Rejection.LIST_NAME_TAKEN);
@@ -55,14 +55,14 @@ public class ListService {
     }
 
     public TaskList requireOwnList(Long listId) {
-        Long userId = session.requireUserId();
+        Long userId = currentUser.requireUserId();
         return Optional.ofNullable(lists.get(listId))
                 .filter(list -> list.belongsTo(userId))
                 .orElseThrow(() -> new RejectedException(Rejection.NOT_FOUND));
     }
 
     private Stream<TaskList> ownLists() {
-        Long userId = session.requireUserId();
+        Long userId = currentUser.requireUserId();
         return lists.values().stream().filter(list -> list.belongsTo(userId));
     }
 

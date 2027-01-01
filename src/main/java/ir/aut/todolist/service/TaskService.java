@@ -17,15 +17,15 @@ import java.util.Optional;
 public class TaskService {
     private final Map<Long, Task> tasks;
     private final ListService listService;
-    private final Session session;
+    private final CurrentUser currentUser;
     private final Clock clock;
     private long lastId;
 
     public TaskService(
-            Map<Long, Task> tasks, ListService listService, Session session, Clock clock) {
+            Map<Long, Task> tasks, ListService listService, CurrentUser currentUser, Clock clock) {
         this.tasks = tasks;
         this.listService = listService;
-        this.session = session;
+        this.currentUser = currentUser;
         this.clock = clock;
     }
 
@@ -94,7 +94,7 @@ public class TaskService {
     }
 
     private Task requireOwnTask(Long taskId) {
-        session.requireUserId();
+        currentUser.requireUserId();
         Task task = Optional.ofNullable(tasks.get(taskId))
                 .orElseThrow(() -> new RejectedException(Rejection.NOT_FOUND));
         listService.requireOwnList(task.getListId());
