@@ -1,0 +1,122 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam classBackgroundColor White
+skinparam classHeaderBackgroundColor #DCE9F7
+skinparam classBorderColor #33475B
+skinparam arrowColor #33475B
+skinparam packageBorderColor #8A99A8
+skinparam packageBackgroundColor White
+skinparam nodesep 30
+skinparam ranksep 45
+hide circle
+hide empty members
+
+package service {
+  class UserService {
+    --
+    {method} + UserService(userRepository : UserRepository, session : Session)
+    {method} + register(username : String, password : String) : void
+    {method} + login(username : String, password : String) : void
+    {method} + logout() : void
+    {method} + isLoggedIn() : boolean
+  }
+  class ListService {
+    --
+    {method} + ListService(listRepository : TaskListRepository,\n        taskRepository : TaskRepository,\n        ownedLists : OwnedLists,\n        currentUser : CurrentUser)
+    {method} + create(name : String) : void
+    {method} + findSummaries() : List<ListSummary>
+    {method} + delete(listId : Long) : void
+    {method} - summarize(list : TaskList) : ListSummary
+  }
+  class TaskService {
+    {field} - clock : Clock
+    --
+    {method} + TaskService(taskRepository : TaskRepository,\n        ownedLists : OwnedLists,\n        currentUser : CurrentUser, clock : Clock)
+    {method} + add(listId : Long, draft : TaskDraft) : void
+    {method} + findByList(listId : Long) : List<TaskView>
+    {method} + findOverdue() : List<OverdueTask>
+    {method} + find(taskId : Long) : TaskView
+    {method} + findEditableDetails(taskId : Long) : TaskDetails
+    {method} + edit(taskId : Long, draft : TaskDraft) : void
+    {method} + editKeepingDeadline(taskId : Long, draft : TaskDraft) : void
+    {method} + changeStatus(taskId : Long, newStatus : TaskStatus) : void
+    {method} + delete(taskId : Long) : void
+    {method} - findOverdue(list : TaskList, today : LocalDate) : Stream<OverdueTask>
+    {method} {static} - dueDate(overdue : OverdueTask) : LocalDate
+    {method} - requireOwnTask(taskId : Long) : Task
+    {method} - today() : LocalDate
+  }
+  class OwnedLists {
+    --
+    {method} + OwnedLists(listRepository : TaskListRepository,\n        currentUser : CurrentUser)
+    {method} + findAll() : List<TaskList>
+    {method} + require(listId : Long) : TaskList
+  }
+  interface CurrentUser <<interface>> {
+    --
+    {method} + requireUserId() : Long
+  }
+  class Session {
+    {field} - userId : Long
+    --
+    {method} + open(userId : Long) : void
+    {method} + close() : void
+    {method} + isOpen() : boolean
+    {method} + requireUserId() : Long
+  }
+  class ListSummary <<record>> {
+    {field} - id : Long
+    {field} - name : String
+    {field} - remainingTasks : long
+  }
+  class TaskDraft {
+    {field} - title : String
+    {field} - priority : Priority
+    {field} - deadline : LocalDate
+    --
+    {method} + TaskDraft(title : String, priority : Priority)
+    {method} - TaskDraft(title : String, priority : Priority,\n        deadline : LocalDate)
+    {method} + withDeadline(deadline : LocalDate) : TaskDraft
+    {method} ~ toDetails(today : LocalDate) : TaskDetails
+  }
+  class TaskView <<record>> {
+    {field} - id : Long
+    {field} - details : TaskDetails
+    {field} - status : TaskStatus
+    --
+    {method} {static} ~ of(task : Task) : TaskView
+  }
+  class OverdueTask <<record>> {
+    {field} - listName : String
+  }
+  class DataAccessException {
+    --
+    {method} + DataAccessException(message : String, cause : Throwable)
+  }
+}
+interface "repository::UserRepository" as UserRepository <<interface>>
+interface "repository::TaskListRepository" as TaskListRepository <<interface>>
+interface "repository::TaskRepository" as TaskRepository <<interface>>
+class RuntimeException
+UserService --> "1" UserRepository : - userRepository
+UserService --> "1" Session : - session
+ListService --> "1" TaskListRepository : - listRepository
+ListService --> "1" TaskRepository : - taskRepository
+ListService --> "1" OwnedLists : - ownedLists
+ListService --> "1" CurrentUser : - currentUser
+TaskService --> "1" TaskRepository : - taskRepository
+TaskService --> "1" OwnedLists : - ownedLists
+TaskService --> "1" CurrentUser : - currentUser
+OwnedLists --> "1" TaskListRepository : - listRepository
+OwnedLists --> "1" CurrentUser : - currentUser
+CurrentUser <|.. Session
+ListSummary <.. ListService
+TaskDraft <.. TaskService
+OverdueTask <.. TaskService
+TaskView <.. TaskService
+OverdueTask -up-> "1" TaskView : - task
+RuntimeException <|-- DataAccessException
+@enduml

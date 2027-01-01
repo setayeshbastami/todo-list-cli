@@ -1,0 +1,79 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam objectBackgroundColor White
+skinparam objectBorderColor #33475B
+skinparam objectArrowColor #33475B
+skinparam objectHeaderBackgroundColor #DCE9F7
+skinparam arrowColor #33475B
+skinparam nodesep 40
+skinparam ranksep 40
+
+object "<u>session : Session</u>" as session {
+  userId = 1
+}
+object "<u>sara : User</u>" as sara {
+  id = 1
+}
+object "<u>username : Username</u>" as username {
+  value = "sara"
+}
+object "<u>passwordHash : PasswordHash</u>" as passwordHash {
+  salt = "l+liddsqS1AzSmUWBgj+KA=="
+  hash = "YG59NdwjN6EP01/jttqim8Doz3h3DPZ8tC+NNC8LqCA="
+}
+object "<u>shopping : TaskList</u>" as shopping {
+  id = 1
+  ownerId = 1
+}
+object "<u>shoppingName : ListName</u>" as shoppingName {
+  value = "Shopping"
+}
+object "<u>bread : Task</u>" as bread {
+  id = 1
+  listId = 1
+  status = NOT_DONE
+}
+object "<u>breadDetails : TaskDetails</u>" as breadDetails {
+  priority = HIGH
+}
+object "<u>breadTitle : TaskTitle</u>" as breadTitle {
+  value = "Buy bread"
+}
+object "<u>breadDeadline : Deadline</u>" as breadDeadline {
+  date = 2027-01-31
+}
+object "<u>milk : Task</u>" as milk {
+  id = 2
+  listId = 1
+  status = DONE
+}
+object "<u>milkDetails : TaskDetails</u>" as milkDetails {
+  priority = LOW
+  deadline = null
+}
+object "<u>milkTitle : TaskTitle</u>" as milkTitle {
+  value = "Buy milk"
+}
+object "<u>study : TaskList</u>" as study {
+  id = 2
+  ownerId = 1
+}
+object "<u>studyName : ListName</u>" as studyName {
+  value = "Study"
+}
+sara -right- username : <u>username</u>
+sara -left- passwordHash : <u>passwordHash</u>
+shopping -- shoppingName : <u>name</u>
+bread -- breadDetails : <u>details</u>
+breadDetails -- breadTitle : <u>title</u>
+breadDetails -- breadDeadline : <u>deadline</u>
+milk -- milkDetails : <u>details</u>
+milkDetails -- milkTitle : <u>title</u>
+study -- studyName : <u>name</u>
+sara -- shopping : <u>owns by ownerId</u>
+shopping -- bread : <u>contains by listId</u>
+shopping -- milk : <u>contains by listId</u>
+sara -- study : <u>owns by ownerId</u>
+@enduml

@@ -1,0 +1,155 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam classBackgroundColor White
+skinparam classHeaderBackgroundColor #DCE9F7
+skinparam classBorderColor #33475B
+skinparam arrowColor #33475B
+skinparam packageBorderColor #8A99A8
+skinparam packageBackgroundColor White
+skinparam nodesep 30
+skinparam ranksep 45
+hide circle
+hide empty members
+
+package model {
+  class User {
+    {field} - id : Long
+    --
+    {method} + User(id : Long, username : Username,\n        passwordHash : PasswordHash)
+    {method} + hasPassword(password : String) : boolean
+    {method} + getId() : Long
+    {method} + getUsername() : Username
+  }
+  class TaskList {
+    {field} - id : Long
+    {field} - ownerId : Long
+    --
+    {method} + TaskList(id : Long, ownerId : Long, name : ListName)
+    {method} + belongsTo(userId : Long) : boolean
+    {method} + getId() : Long
+    {method} + getName() : ListName
+  }
+  class Task {
+    {field} - id : Long
+    {field} - listId : Long
+    --
+    {method} + Task(id : Long, listId : Long, details : TaskDetails)
+    {method} + edit(details : TaskDetails) : void
+    {method} + changeStatus(newStatus : TaskStatus) : void
+    {method} + isDone() : boolean
+    {method} + isOverdue(today : LocalDate) : boolean
+    {method} + belongsTo(listId : Long) : boolean
+    {method} + getId() : Long
+    {method} + getListId() : Long
+    {method} + getDetails() : TaskDetails
+    {method} + getStatus() : TaskStatus
+  }
+  class Username <<record>> {
+    {field} - value : String
+    --
+    {method} + Username(value : String)
+  }
+  class PasswordHash <<record>> {
+    {field} - salt : String
+    {field} - hash : String
+    {field} {static} - MIN_PASSWORD_LENGTH : int
+    {field} {static} - ALGORITHM : String
+    {field} {static} - ITERATIONS : int
+    {field} {static} - SALT_BYTES : int
+    {field} {static} - HASH_BITS : int
+    --
+    {method} {static} + of(password : String) : PasswordHash
+    {method} + matches(password : String) : boolean
+    {method} {static} - requireValidPassword(password : String) : void
+    {method} {static} - derive(password : String, salt : byte[]) : byte[]
+    {method} {static} - encode(bytes : byte[]) : String
+    {method} {static} - decode(text : String) : byte[]
+  }
+  class ListName <<record>> {
+    {field} - value : String
+    {field} {static} - MIN_LENGTH : int
+    {field} {static} - MAX_LENGTH : int
+    --
+    {method} + ListName(value : String)
+  }
+  class TaskDetails {
+    --
+    {method} + TaskDetails(title : TaskTitle, priority : Priority)
+    {method} - TaskDetails(title : TaskTitle,\n        priority : Priority, deadline : Deadline)
+    {method} + withDeadline(deadline : Deadline) : TaskDetails
+    {method} + isDueBefore(day : LocalDate) : boolean
+    {method} + getTitle() : TaskTitle
+    {method} + getPriority() : Priority
+    {method} + getDeadline() : Optional<Deadline>
+    {method} + equals(other : Object) : boolean
+    {method} + hashCode() : int
+  }
+  class TaskTitle <<record>> {
+    {field} - value : String
+    {field} {static} - MIN_LENGTH : int
+    {field} {static} - MAX_LENGTH : int
+    --
+    {method} + TaskTitle(value : String)
+  }
+  class Deadline <<record>> {
+    {field} - date : LocalDate
+    --
+    {method} {static} + of(date : LocalDate, today : LocalDate) : Deadline
+    {method} + isBefore(day : LocalDate) : boolean
+  }
+  enum Priority <<enumeration>> {
+    LOW
+    MEDIUM
+    HIGH
+  }
+  enum TaskStatus <<enumeration>> {
+    NOT_DONE
+    DONE
+  }
+  class RejectedException {
+    --
+    {method} + RejectedException(reason : Rejection)
+    {method} + getReason() : Rejection
+  }
+  enum Rejection <<enumeration>> {
+    CREDENTIALS_REQUIRED
+    PASSWORD_TOO_SHORT
+    USERNAME_TAKEN
+    WRONG_CREDENTIALS
+    LOGIN_REQUIRED
+    NOT_FOUND
+    INVALID_LIST_NAME
+    LIST_NAME_TAKEN
+    LIST_NOT_EMPTY
+    INVALID_TASK_TITLE
+    PAST_DEADLINE
+    TASK_ALREADY_DONE
+    SAME_STATUS
+  }
+  class TextLength {
+    --
+    {method} - TextLength()
+    {method} {static} ~ of(text : String) : int
+    {method} {static} ~ isBetween(text : String, min : int, max : int) : boolean
+  }
+}
+class RuntimeException
+User "1" -- "0..*" TaskList : owns by ownerId
+TaskList "1" -- "0..*" Task : contains by listId
+User *-left-> "1" PasswordHash : - passwordHash
+User *-right-> "1" Username : - username
+TaskList *-right-> "1" ListName : - name
+Task *--> "1" TaskDetails : - details
+Task -right-> "1" TaskStatus : - status
+TaskDetails *--> "1" TaskTitle : - title
+TaskDetails --> "1" Priority : - priority
+TaskDetails *--> "0..1" Deadline : - deadline
+RuntimeException <|-- RejectedException
+RejectedException --> "1" Rejection : - reason
+PasswordHash ..> TextLength
+ListName ..> TextLength
+TaskTitle ..> TextLength
+@enduml

@@ -1,0 +1,136 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam classBackgroundColor White
+skinparam classHeaderBackgroundColor #DCE9F7
+skinparam classBorderColor #33475B
+skinparam arrowColor #33475B
+skinparam packageBorderColor #8A99A8
+skinparam packageBackgroundColor White
+skinparam nodesep 30
+skinparam ranksep 45
+hide circle
+hide empty members
+
+package cli {
+  class MainMenuCli {
+    {field} {static} - EXIT : String
+    --
+    {method} + MainMenuCli(terminal : Terminal,\n        userService : UserService,\n        guestOptions : List<MenuOption>,\n        userOptions : List<MenuOption>)
+    {method} + run() : void
+    {method} - runUntilExit() : void
+    {method} - askChoice() : String
+    {method} - showOption(option : MenuOption) : void
+    {method} - handle(choice : String) : void
+    {method} - requireOption(choice : String) : MenuOption
+    {method} - availableOptions() : List<MenuOption>
+    {method} {static} - find(options : List<MenuOption>, choice : String) : Optional<MenuOption>
+  }
+  class MenuOption <<record>> {
+    {field} - number : String
+    {field} - title : String
+    {field} - action : Runnable
+  }
+  class AccountCli {
+    {field} {static} - USERNAME_QUESTION : String
+    {field} {static} - PASSWORD_QUESTION : String
+    --
+    {method} + AccountCli(terminal : Terminal, userService : UserService)
+    {method} + register() : void
+    {method} + login() : void
+    {method} + logout() : void
+  }
+  class ListCli {
+    --
+    {method} + ListCli(terminal : Terminal, listService : ListService)
+    {method} + create() : void
+    {method} + showAll() : void
+    {method} + delete() : void
+    {method} - show(summary : ListSummary) : void
+  }
+  class TaskCli {
+    {field} {static} - LIST_ID_QUESTION : String
+    {field} {static} - TASK_ID_QUESTION : String
+    {field} {static} - REMOVE_DEADLINE : String
+    --
+    {method} + TaskCli(terminal : Terminal, taskService : TaskService)
+    {method} + add() : void
+    {method} + showList() : void
+    {method} + edit() : void
+    {method} + changeStatus() : void
+    {method} + delete() : void
+    {method} + showOverdue() : void
+    {method} - askNewTask() : TaskDraft
+    {method} - askChanges(current : TaskDetails) : TaskDraft
+    {method} {static} - describe(task : TaskView) : String
+  }
+  class Terminal {
+    {field} - input : Scanner
+    {field} - output : PrintStream
+    --
+    {method} + Terminal(input : InputStream, output : PrintStream)
+    {method} + show(message : String) : void
+    {method} + ask(question : String) : String
+  }
+  class InputParser {
+    {field} {static} - DATE_FORMAT : DateTimeFormatter
+    --
+    {method} - InputParser()
+    {method} {static} ~ parseId(text : String) : Long
+    {method} {static} ~ parsePriority(text : String) : Priority
+    {method} {static} ~ parseStatus(text : String) : TaskStatus
+    {method} {static} ~ parseConfirmation(text : String) : boolean
+    {method} {static} ~ parseDate(text : String) : LocalDate
+  }
+  class Labels {
+    --
+    {method} - Labels()
+    {method} {static} ~ of(priority : Priority) : String
+    {method} {static} ~ of(status : TaskStatus) : String
+    {method} {static} ~ ofDeadline(details : TaskDetails) : String
+  }
+  class RejectionMessages {
+    --
+    {method} - RejectionMessages()
+    {method} {static} ~ of(reason : Rejection) : String
+  }
+  class InvalidInputException {
+    --
+    {method} + InvalidInputException(message : String)
+  }
+  class EndOfInputException {
+  }
+}
+class "service::UserService" as UserService
+class "service::ListService" as ListService
+class "service::TaskService" as TaskService
+class RuntimeException
+MainMenuCli -up-> "0..*" MenuOption : - guestOptions
+MainMenuCli -up-> "0..*" MenuOption : - userOptions
+MainMenuCli .left.> RejectionMessages
+MainMenuCli .up.> InvalidInputException
+MainMenuCli .up.> EndOfInputException
+RuntimeException <|-- InvalidInputException
+RuntimeException <|-- EndOfInputException
+MainMenuCli -[hidden]-> AccountCli
+MainMenuCli -[hidden]-> ListCli
+MainMenuCli -[hidden]-> TaskCli
+MainMenuCli --> "1" Terminal : - terminal
+AccountCli --> "1" Terminal : - terminal
+ListCli --> "1" Terminal : - terminal
+TaskCli --> "1" Terminal : - terminal
+MainMenuCli --> "1" UserService : - userService
+AccountCli --> "1" UserService : - userService
+ListCli --> "1" ListService : - listService
+TaskCli --> "1" TaskService : - taskService
+ListCli ..> InputParser
+TaskCli ..> InputParser
+TaskCli ..> Labels
+InputParser .up.> InvalidInputException
+Terminal .up.> EndOfInputException
+Terminal -[hidden]-> ListService
+Labels -[hidden]-> TaskService
+InputParser -[hidden]-> UserService
+@enduml
