@@ -3,6 +3,7 @@ package ir.aut.todolist;
 import ir.aut.todolist.cli.AccountCli;
 import ir.aut.todolist.cli.ListCli;
 import ir.aut.todolist.cli.MainMenuCli;
+import ir.aut.todolist.cli.MenuOption;
 import ir.aut.todolist.cli.TaskCli;
 import ir.aut.todolist.cli.Terminal;
 import ir.aut.todolist.service.ListService;
@@ -18,6 +19,7 @@ import ir.aut.todolist.storage.InMemoryUserRepository;
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.time.Clock;
+import java.util.List;
 
 public class TodoApplication {
     private final InputStream input;
@@ -43,6 +45,29 @@ public class TodoApplication {
         AccountCli accountCli = new AccountCli(terminal, userService);
         ListCli listCli = new ListCli(terminal, listService);
         TaskCli taskCli = new TaskCli(terminal, taskService);
-        new MainMenuCli(terminal, userService, accountCli, listCli, taskCli).run();
+        new MainMenuCli(
+                terminal, userService,
+                guestOptions(accountCli), userOptions(accountCli, listCli, taskCli)).run();
+    }
+
+    private static List<MenuOption> guestOptions(AccountCli accountCli) {
+        return List.of(
+                new MenuOption("1", "ثبت‌نام", accountCli::register),
+                new MenuOption("2", "ورود", accountCli::login));
+    }
+
+    private static List<MenuOption> userOptions(
+            AccountCli accountCli, ListCli listCli, TaskCli taskCli) {
+        return List.of(
+                new MenuOption("3", "خروج از حساب", accountCli::logout),
+                new MenuOption("4", "ایجاد فهرست", listCli::create),
+                new MenuOption("5", "مشاهده فهرست‌ها", listCli::showAll),
+                new MenuOption("6", "حذف فهرست", listCli::delete),
+                new MenuOption("7", "افزودن کار", taskCli::add),
+                new MenuOption("8", "مشاهده کارهای یک فهرست", taskCli::showList),
+                new MenuOption("9", "ویرایش کار", taskCli::edit),
+                new MenuOption("10", "تغییر وضعیت کار", taskCli::changeStatus),
+                new MenuOption("11", "حذف کار", taskCli::delete),
+                new MenuOption("12", "مشاهده کارهای عقب‌افتاده", taskCli::showOverdue));
     }
 }
