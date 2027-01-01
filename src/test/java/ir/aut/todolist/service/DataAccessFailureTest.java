@@ -8,7 +8,6 @@ import ir.aut.todolist.model.Priority;
 import ir.aut.todolist.model.RejectedException;
 import ir.aut.todolist.model.Rejection;
 import ir.aut.todolist.model.TaskStatus;
-import ir.aut.todolist.service.repository.DataAccessException;
 import ir.aut.todolist.service.repository.TaskListRepository;
 import ir.aut.todolist.service.repository.TaskRepository;
 import ir.aut.todolist.service.repository.UserRepository;

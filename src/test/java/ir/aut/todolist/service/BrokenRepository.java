@@ -1,6 +1,5 @@
 package ir.aut.todolist.service;
 
-import ir.aut.todolist.service.repository.DataAccessException;
 import java.io.IOException;
 import java.lang.reflect.Proxy;
 
