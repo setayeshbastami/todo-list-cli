@@ -3,6 +3,9 @@ package ir.aut.todolist.model;
 public enum Rejection {
     CREDENTIALS_REQUIRED,
     PASSWORD_TOO_SHORT,
+    USERNAME_TAKEN,
+    WRONG_CREDENTIALS,
+    LOGIN_REQUIRED,
     INVALID_LIST_NAME,
     INVALID_TASK_TITLE,
     PAST_DEADLINE,
