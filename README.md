@@ -54,6 +54,31 @@ java -jar lib/junit-platform-console-standalone-1.11.4.jar execute --class-path 
 
 The last lines of the output show how many tests passed and failed. All 114 tests must pass.
 
+## Project structure
+
+```text
+src/main/java/ir/aut/todolist
+    Main and TodoApplication   start the program and connect its parts
+    cli                        menus and input and output
+    service                    the work of each user story
+    service/repository         interfaces for data access
+    storage                    in memory versions of the repositories
+    model                      domain objects and their rules
+src/test/java/ir/aut/todolist
+    story                      tests of the 12 user stories from input to output
+    repository                 contract tests of the repositories
+    service and cli            tests of the services and the menu
+lib                            JUnit for running the tests
+docs
+    domain-stories             domain stories and their images
+    domain-model               domain model
+    uml                        UML diagrams and their images
+    behavior                   program outputs before and after the redesign
+    layer-responsibilities.md  work of each layer in each user story
+```
+
+The diagram sources end with `.drawio` or `.puml` and each one has a `.png` image next to it. The outputs of the two versions are compared in [comparison.md](docs/behavior/comparison.md).
+
 ## Repository contracts
 
 The services reach data only through three interfaces in `ir.aut.todolist.service.repository`. The startup part gives them the in memory versions from `ir.aut.todolist.storage`.
