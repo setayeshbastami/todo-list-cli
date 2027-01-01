@@ -38,6 +38,22 @@ java -cp out/main ir.aut.todolist.Main
 
 The program shows a numbered menu. Enter `0` to exit. The data is kept only in memory and is lost when the program ends.
 
+## Run the tests
+
+Compile the program first and then compile the tests.
+
+```powershell
+javac -encoding UTF-8 -cp "out/main;lib/junit-platform-console-standalone-1.11.4.jar" -d out/test (Get-ChildItem src/test/java -Recurse -Filter *.java).FullName
+```
+
+Run all tests.
+
+```powershell
+java -jar lib/junit-platform-console-standalone-1.11.4.jar execute --class-path "out/main;out/test;src/test/resources" --scan-class-path out/test
+```
+
+The last lines of the output show how many tests passed and failed. All 114 tests must pass.
+
 ## Repository contracts
 
 The services reach data only through three interfaces in `ir.aut.todolist.service.repository`. The startup part gives them the in memory versions from `ir.aut.todolist.storage`.
