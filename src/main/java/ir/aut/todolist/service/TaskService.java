@@ -1,10 +1,12 @@
 package ir.aut.todolist.service;
 
+import ir.aut.todolist.model.Deadline;
 import ir.aut.todolist.model.RejectedException;
 import ir.aut.todolist.model.Rejection;
 import ir.aut.todolist.model.Task;
 import ir.aut.todolist.model.TaskDetails;
 import ir.aut.todolist.model.TaskList;
+import ir.aut.todolist.model.TaskStatus;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -43,6 +45,21 @@ public class TaskService {
                 .toList();
     }
 
+    public List<OverdueTask> findOverdue() {
+        Map<Long, String> listNames = listService.findOwnListNames();
+        LocalDate today = today();
+        return tasks.values().stream()
+                .filter(task -> listNames.containsKey(task.getListId()))
+                .filter(task -> task.isOverdue(today))
+                .sorted(Comparator.comparing(TaskService::dueDate).thenComparing(Task::getId))
+                .map(task -> new OverdueTask(listNames.get(task.getListId()), TaskView.of(task)))
+                .toList();
+    }
+
+    public TaskView find(Long taskId) {
+        return TaskView.of(requireOwnTask(taskId));
+    }
+
     public TaskDetails findEditableDetails(Long taskId) {
         Task task = requireOwnTask(taskId);
         if (task.isDone()) {
@@ -62,6 +79,18 @@ public class TaskService {
         task.edit(task.getDetails().getDeadline()
                 .map(details::withDeadline)
                 .orElse(details));
+    }
+
+    public void changeStatus(Long taskId, TaskStatus newStatus) {
+        requireOwnTask(taskId).changeStatus(newStatus);
+    }
+
+    public void delete(Long taskId) {
+        tasks.remove(requireOwnTask(taskId).getId());
+    }
+
+    private static LocalDate dueDate(Task task) {
+        return task.getDetails().getDeadline().map(Deadline::date).orElseThrow();
     }
 
     private Task requireOwnTask(Long taskId) {

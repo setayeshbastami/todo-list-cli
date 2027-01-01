@@ -9,6 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class ListService {
@@ -38,6 +39,11 @@ public class ListService {
                 .sorted(Comparator.comparing(TaskList::getId))
                 .map(this::summarize)
                 .toList();
+    }
+
+    public Map<Long, String> findOwnListNames() {
+        return ownLists().collect(
+                Collectors.toMap(TaskList::getId, list -> list.getName().value()));
     }
 
     public void delete(Long listId) {
