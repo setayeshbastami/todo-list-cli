@@ -75,6 +75,7 @@ docs
     uml                        UML diagrams and their images
     behavior                   program outputs before and after the redesign
     layer-responsibilities.md  work of each layer in each user story
+Report.pdf                     project report in Persian
 ```
 
 The diagram sources end with `.drawio` or `.puml` and each one has a `.png` image next to it. The outputs of the two versions are compared in [comparison.md](docs/behavior/comparison.md).
