@@ -2,6 +2,7 @@ package ir.aut.todolist.cli;
 
 import ir.aut.todolist.model.RejectedException;
 import ir.aut.todolist.model.Rejection;
+import ir.aut.todolist.service.DataAccessException;
 import ir.aut.todolist.service.UserService;
 import java.util.List;
 import java.util.Optional;
@@ -59,6 +60,8 @@ public class MainMenuCli {
             terminal.show(RejectionMessages.of(e.getReason()));
         } catch (InvalidInputException e) {
             terminal.show(e.getMessage());
+        } catch (DataAccessException e) {
+            terminal.show("خطا در دسترسی به داده‌ها. لطفا دوباره تلاش کنید");
         }
     }
 

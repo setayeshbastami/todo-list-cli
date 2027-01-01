@@ -3,11 +3,11 @@ package ir.aut.todolist.service;
 import java.io.IOException;
 import java.lang.reflect.Proxy;
 
-final class BrokenRepository {
+public final class BrokenRepository {
     private BrokenRepository() {
     }
 
-    static <T> T of(Class<T> repositoryType) {
+    public static <T> T of(Class<T> repositoryType) {
         Object repository = Proxy.newProxyInstance(
                 repositoryType.getClassLoader(), new Class<?>[] {repositoryType},
                 (proxy, method, arguments) -> {
