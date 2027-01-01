@@ -1,0 +1,32 @@
+<mxfile>
+<diagram name="Deployment">
+<mxGraphModel grid="0" page="0" math="0" shadow="0">
+<root>
+<mxCell id="0"/>
+<mxCell id="1" parent="0"/>
+<mxCell id="pc" value="«device»&lt;br&gt;&lt;b&gt;User computer&lt;/b&gt;" style="verticalAlign=top;align=center;spacingTop=8;shape=cube;size=14;direction=south;html=1;fillColor=#FFFFFF;strokeColor=#33475B;fontFamily=Arial;fontSize=14;fontColor=#000000;" vertex="1" parent="1">
+<mxGeometry x="0" y="0" width="900" height="320" as="geometry"/>
+</mxCell>
+<mxCell id="term" value="«executionEnvironment»&lt;br&gt;&lt;b&gt;Windows terminal&lt;/b&gt;" style="verticalAlign=top;align=center;spacingTop=8;shape=cube;size=14;direction=south;html=1;fillColor=#FFFFFF;strokeColor=#33475B;fontFamily=Arial;fontSize=14;fontColor=#000000;" vertex="1" parent="1">
+<mxGeometry x="40" y="80" width="260" height="190" as="geometry"/>
+</mxCell>
+<mxCell id="jre" value="«executionEnvironment»&lt;br&gt;&lt;b&gt;Java 17 runtime&lt;/b&gt;" style="verticalAlign=top;align=center;spacingTop=8;shape=cube;size=14;direction=south;html=1;fillColor=#FFFFFF;strokeColor=#33475B;fontFamily=Arial;fontSize=14;fontColor=#000000;" vertex="1" parent="1">
+<mxGeometry x="560" y="80" width="290" height="190" as="geometry"/>
+</mxCell>
+<mxCell id="art" value="«artifact»&lt;br&gt;&lt;b&gt;out/main&lt;/b&gt;&lt;br&gt;compiled classes" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#33475B;fontFamily=Arial;fontSize=14;fontColor=#000000;" vertex="1" parent="1">
+<mxGeometry x="605" y="165" width="185" height="76" as="geometry"/>
+</mxCell>
+<mxCell id="arti" value="" style="shape=note;size=6;fillColor=#DCE9F7;strokeColor=#33475B;" vertex="1" parent="1">
+<mxGeometry x="766" y="171" width="16" height="20" as="geometry"/>
+</mxCell>
+<mxCell id="e5" value="" style="edgeStyle=none;rounded=0;html=1;dashed=0;dashPattern=8 5;endArrow=none;endSize=10;strokeColor=#33475B;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;fontFamily=Arial;fontSize=14;fontColor=#000000;fontSize=13;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="term" target="jre">
+<mxGeometry relative="1" as="geometry">
+</mxGeometry>
+</mxCell>
+<mxCell id="t6" value="standard input and output&lt;br&gt;in UTF-8" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=14;fontColor=#000000;fontSize=13;" vertex="1" parent="1">
+<mxGeometry x="330" y="130" width="200" height="36" as="geometry"/>
+</mxCell>
+</root>
+</mxGraphModel>
+</diagram>
+</mxfile>
