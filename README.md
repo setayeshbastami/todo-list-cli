@@ -2,6 +2,84 @@
 
 A command line program in Java for managing daily tasks. Each user has private lists and tasks.
 
+## Requirements
+
+- Windows with PowerShell.
+- JDK 17. The commands `java` and `javac` must be on the `PATH`.
+
+Nothing else has to be installed. The test library is in the `lib` folder.
+
+## Run the program
+
+Get the project and open its folder.
+
+```powershell
+git clone https://github.com/setayeshbastami/todo-list-cli.git
+cd todo-list-cli
+```
+
+Compile the program.
+
+```powershell
+javac -encoding UTF-8 -d out/main (Get-ChildItem src/main/java -Recurse -Filter *.java).FullName
+```
+
+Set the terminal to UTF-8. The program messages are in Persian and without this setting Persian text is not read or shown correctly. It is needed once in each new terminal window.
+
+```powershell
+chcp 65001
+```
+
+Start the program.
+
+```powershell
+java -cp out/main ir.aut.todolist.Main
+```
+
+The program shows a numbered menu. Enter `0` to exit. The data is kept only in memory and is lost when the program ends.
+
+## Run the tests
+
+Compile the program first and then compile the tests.
+
+```powershell
+javac -encoding UTF-8 -cp "out/main;lib/junit-platform-console-standalone-1.11.4.jar" -d out/test (Get-ChildItem src/test/java -Recurse -Filter *.java).FullName
+```
+
+Run all tests.
+
+```powershell
+java -jar lib/junit-platform-console-standalone-1.11.4.jar execute --class-path "out/main;out/test;src/test/resources" --scan-class-path out/test
+```
+
+The last lines of the output show how many tests passed and failed. All 114 tests must pass.
+
+## Project structure
+
+```text
+src/main/java/ir/aut/todolist
+    Main and TodoApplication   start the program and connect its parts
+    cli                        menus and input and output
+    service                    the work of each user story
+    service/repository         interfaces for data access
+    storage                    in memory versions of the repositories
+    model                      domain objects and their rules
+src/test/java/ir/aut/todolist
+    story                      tests of the 12 user stories from input to output
+    repository                 contract tests of the repositories
+    service and cli            tests of the services and the menu
+lib                            JUnit for running the tests
+docs
+    domain-stories             domain stories and their images
+    domain-model               domain model
+    uml                        UML diagrams and their images
+    behavior                   program outputs before and after the redesign
+    layer-responsibilities.md  work of each layer in each user story
+Report.pdf                     project report in Persian
+```
+
+The diagram sources end with `.drawio` or `.puml` and each one has a `.png` image next to it. The outputs of the two versions are compared in [comparison.md](docs/behavior/comparison.md).
+
 ## Repository contracts
 
 The services reach data only through three interfaces in `ir.aut.todolist.service.repository`. The startup part gives them the in memory versions from `ir.aut.todolist.storage`.
