@@ -20,6 +20,9 @@ public class MainMenuCli {
             7. افزودن کار
             8. مشاهده کارهای یک فهرست
             9. ویرایش کار
+            10. تغییر وضعیت کار
+            11. حذف کار
+            12. مشاهده کارهای عقب‌افتاده
             0. پایان برنامه""";
 
     private final Terminal terminal;
@@ -79,7 +82,7 @@ public class MainMenuCli {
         switch (choice) {
             case "1" -> accountCli.register();
             case "2" -> accountCli.login();
-            case "3", "4", "5", "6", "7", "8", "9" ->
+            case "3", "4", "5", "6", "7", "8", "9", "10", "11", "12" ->
                     throw new RejectedException(Rejection.LOGIN_REQUIRED);
             default -> showInvalidChoice();
         }
@@ -94,6 +97,9 @@ public class MainMenuCli {
             case "7" -> taskCli.add();
             case "8" -> taskCli.showList();
             case "9" -> taskCli.edit();
+            case "10" -> taskCli.changeStatus();
+            case "11" -> taskCli.delete();
+            case "12" -> taskCli.showOverdue();
             default -> showInvalidChoice();
         }
     }

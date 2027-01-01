@@ -2,6 +2,8 @@ package ir.aut.todolist.cli;
 
 import ir.aut.todolist.model.Priority;
 import ir.aut.todolist.model.TaskDetails;
+import ir.aut.todolist.model.TaskStatus;
+import ir.aut.todolist.service.OverdueTask;
 import ir.aut.todolist.service.TaskDraft;
 import ir.aut.todolist.service.TaskService;
 import ir.aut.todolist.service.TaskView;
@@ -32,7 +34,7 @@ public class TaskCli {
         if (tasks.isEmpty()) {
             terminal.show("این فهرست کاری ندارد");
         }
-        tasks.forEach(this::show);
+        tasks.forEach(task -> terminal.show(describe(task)));
     }
 
     public void edit() {
@@ -48,6 +50,34 @@ public class TaskCli {
             taskService.edit(taskId, draft.withDeadline(InputParser.parseDate(deadline)));
         }
         terminal.show("کار ویرایش شد");
+    }
+
+    public void changeStatus() {
+        Long taskId = InputParser.parseId(terminal.ask(TASK_ID_QUESTION));
+        TaskStatus newStatus = InputParser.parseStatus(
+                terminal.ask("وضعیت جدید (1 انجام‌شده، 2 انجام‌نشده)"));
+        taskService.changeStatus(taskId, newStatus);
+        terminal.show("وضعیت کار تغییر کرد");
+    }
+
+    public void delete() {
+        Long taskId = InputParser.parseId(terminal.ask(TASK_ID_QUESTION));
+        terminal.show(describe(taskService.find(taskId)));
+        if (InputParser.parseConfirmation(terminal.ask("این کار حذف شود؟ (1 بله، 2 خیر)"))) {
+            taskService.delete(taskId);
+            terminal.show("کار حذف شد");
+        } else {
+            terminal.show("حذف لغو شد");
+        }
+    }
+
+    public void showOverdue() {
+        List<OverdueTask> overdueTasks = taskService.findOverdue();
+        if (overdueTasks.isEmpty()) {
+            terminal.show("کار عقب‌افتاده‌ای ندارید");
+        }
+        overdueTasks.forEach(overdue -> terminal.show("فهرست: %s | %s".formatted(
+                overdue.listName(), describe(overdue.task()))));
     }
 
     private TaskDraft askNewTask() {
@@ -71,10 +101,10 @@ public class TaskCli {
                 priority.isEmpty() ? current.getPriority() : InputParser.parsePriority(priority));
     }
 
-    private void show(TaskView task) {
+    private static String describe(TaskView task) {
         TaskDetails details = task.details();
-        terminal.show("شناسه: %d | عنوان: %s | اولویت: %s | مهلت: %s | وضعیت: %s".formatted(
+        return "شناسه: %d | عنوان: %s | اولویت: %s | مهلت: %s | وضعیت: %s".formatted(
                 task.id(), details.getTitle().value(), Labels.of(details.getPriority()),
-                Labels.ofDeadline(details), Labels.of(task.status())));
+                Labels.ofDeadline(details), Labels.of(task.status()));
     }
 }

@@ -1,6 +1,7 @@
 package ir.aut.todolist.cli;
 
 import ir.aut.todolist.model.Priority;
+import ir.aut.todolist.model.TaskStatus;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -27,6 +28,22 @@ final class InputParser {
             case "2" -> Priority.MEDIUM;
             case "3" -> Priority.HIGH;
             default -> throw new InvalidInputException("اولویت باید 1 یا 2 یا 3 باشد");
+        };
+    }
+
+    static TaskStatus parseStatus(String text) {
+        return switch (text.strip()) {
+            case "1" -> TaskStatus.DONE;
+            case "2" -> TaskStatus.NOT_DONE;
+            default -> throw new InvalidInputException("وضعیت باید 1 یا 2 باشد");
+        };
+    }
+
+    static boolean parseConfirmation(String text) {
+        return switch (text.strip()) {
+            case "1" -> true;
+            case "2" -> false;
+            default -> throw new InvalidInputException("پاسخ باید 1 یا 2 باشد");
         };
     }
 
